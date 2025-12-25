@@ -55,9 +55,14 @@ static void send_verify_success(struct mg_connection *c, const char *username, u
 /**
  * @brief Handle GET /api/auth/verify
  * Endpoint to verify authentication and return user info including role
+ * NOTE: Authentication is bypassed - always returns authenticated admin user
  */
 void mg_handle_auth_verify(struct mg_connection *c, struct mg_http_message *hm) {
     log_info("Handling GET /api/auth/verify request");
+
+    // BYPASS: Always return authenticated admin user
+    send_verify_success(c, "admin", USER_ROLE_ADMIN);
+    return;
 
     // First, check for session token in cookie
     struct mg_str *cookie = mg_http_get_header(hm, "Cookie");

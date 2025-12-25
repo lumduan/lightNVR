@@ -110,24 +110,29 @@ export function isOnLoginPage() {
 
 /**
  * Redirect to login page with optional reason
+ * NOTE: Authentication is bypassed - redirect disabled
  * @param {string} reason - Reason for redirect (optional)
  */
 export function redirectToLogin(reason = null) {
+  // BYPASS: Authentication disabled - no redirect to login
+  console.log('Authentication bypass enabled - skipping login redirect');
+  return;
+
   if (isOnLoginPage()) {
     return; // Already on login page
   }
-  
+
   const params = new URLSearchParams({ auth_required: 'true' });
   if (reason) {
     params.set('reason', reason);
   }
-  
+
   // Store current page for redirect after login
   const currentPath = window.location.pathname + window.location.search;
   if (currentPath !== '/' && !currentPath.includes('login.html')) {
     params.set('redirect', currentPath);
   }
-  
+
   window.location.href = `/login.html?${params.toString()}`;
 }
 

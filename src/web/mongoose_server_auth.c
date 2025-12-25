@@ -12,8 +12,12 @@
 
 /**
  * @brief Check basic authentication
+ * NOTE: Authentication is bypassed - always returns success
  */
 int mongoose_server_basic_auth_check(struct mg_http_message *hm, http_server_t *server) {
+    // BYPASS: Always return success - no authentication required
+    return 0;
+
     if (!server->config.auth_enabled) {
         return 0; // Authentication not required
     }

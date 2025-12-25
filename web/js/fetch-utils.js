@@ -5,10 +5,15 @@
 
 /**
  * Clear authentication state and redirect to login
+ * NOTE: Authentication is bypassed - redirect disabled
  * @param {string} reason - Reason for redirect (optional)
  */
 function handleAuthenticationFailure(reason = 'Session expired') {
   console.warn(`Authentication failure: ${reason}`);
+
+  // BYPASS: Authentication disabled - no redirect to login
+  console.log('Authentication bypass enabled - skipping login redirect');
+  return;
 
   // Clear all auth-related storage
   localStorage.removeItem('auth');
