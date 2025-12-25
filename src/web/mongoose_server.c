@@ -919,52 +919,10 @@ static void mongoose_event_handler(struct mg_connection *c, int ev, void *ev_dat
             // Continue processing without authentication check
         }
         // Process HLS requests with authentication
+        // NOTE: Authentication is bypassed - HLS requests allowed without auth
         else if (is_hls_request) {
-            log_info("Processing HLS request with authentication: %s", uri);
-
-            // Log all headers for debugging
-            for (int i = 0; i < MG_MAX_HTTP_HEADERS; i++) {
-                if (hm->headers[i].name.len == 0) break;
-                log_info("HLS request header: %.*s: %.*s",
-                        (int)hm->headers[i].name.len, hm->headers[i].name.buf,
-                        (int)hm->headers[i].value.len, hm->headers[i].value.buf);
-            }
-
-            // Check for auth header or cookie
-            struct mg_str *auth_header = mg_http_get_header(hm, "Authorization");
-            const bool has_auth_header = (auth_header != NULL);
-
-            // Check for auth cookie
-            struct mg_str *cookie_header = mg_http_get_header(hm, "Cookie");
-            bool has_auth_cookie = false;
-            bool has_session_cookie = false;
-
-            if (cookie_header != NULL) {
-                // Parse cookie to check for auth
-                char cookie_str[1024] = {0};
-                if (cookie_header->len < sizeof(cookie_str) - 1) {
-                    memcpy(cookie_str, cookie_header->buf, cookie_header->len);
-                    cookie_str[cookie_header->len] = '\0';
-
-                    // Check if auth cookie exists
-                    has_auth_cookie = (strstr(cookie_str, "auth=") != NULL);
-                    has_session_cookie = (strstr(cookie_str, "session=") != NULL);
-                }
-            }
-
-            log_info("HLS request auth status: header=%d, cookie=%d, session=%d",
-                    has_auth_header, has_auth_cookie, has_session_cookie);
-
-            // If authentication is enabled and we have neither auth header nor cookie, return 401
-            if (server->config.auth_enabled && !has_auth_header && !has_auth_cookie && !has_session_cookie) {
-                log_info("Authentication required for HLS request but no auth provided");
-                mg_printf(c, "HTTP/1.1 401 Unauthorized\r\n");
-                mg_printf(c, "Content-Type: application/json\r\n");
-                mg_printf(c, "Content-Length: 29\r\n");
-                mg_printf(c, "\r\n");
-                mg_printf(c, "{\"error\": \"Unauthorized\"}\n");
-                return;
-            }
+            log_info("Processing HLS request (authentication bypassed): %s", uri);
+            // BYPASS: Skip authentication check for HLS requests
         }
         // For non-static assets and non-HLS requests, check authentication if enabled
         else if (!is_hls_request && server->config.auth_enabled && mongoose_server_basic_auth_check(hm, server) != 0) {
